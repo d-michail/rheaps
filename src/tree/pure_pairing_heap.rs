@@ -13,6 +13,10 @@ use super::core::{NodeRef, TreeCore, TreeHandle};
 /// remaining winners become its children. It avoids the assembly pass used by
 /// [`super::PairingHeap`].
 ///
+/// Minimum removal and deletion are amortized `O(log n)`, key decreases are
+/// amortized `O(log log n log log log n)`, and insertions and melds are
+/// amortized `O(1)`; looking up the minimum is `O(1)`.
+///
 /// ```
 /// use rheaps::tree::PurePairingHeap;
 ///

@@ -151,22 +151,36 @@ impl<K: Ord, V> SkewHeap<K, V> {
         self.core.set_child(parent, position, replacement);
     }
 
-    fn union(&mut self, first: Option<NodeRef>, second: Option<NodeRef>) -> Option<NodeRef> {
-        let (first, second) = match (first, second) {
-            (None, other) | (other, None) => return other,
-            (Some(first), Some(second)) => (first, second),
+    /// Merges two trees along their right spines.
+    ///
+    /// A right spine may have linear length, so this must not recurse.
+    fn union(
+        &mut self,
+        mut first: Option<NodeRef>,
+        mut second: Option<NodeRef>,
+    ) -> Option<NodeRef> {
+        let mut path = Vec::new();
+        let mut merged = loop {
+            let (left, right) = match (first, second) {
+                (None, other) | (other, None) => break other,
+                (Some(left), Some(right)) => (left, right),
+            };
+            let (root, other) = if self.core.compare_nodes(left, right) == Ordering::Greater {
+                (right, left)
+            } else {
+                (left, right)
+            };
+            path.push(root);
+            first = self.core.take_child(root, 1);
+            second = Some(other);
         };
-        let (root, other) = if self.core.compare_nodes(first, second) == Ordering::Greater {
-            (second, first)
-        } else {
-            (first, second)
-        };
-        let right = self.core.take_child(root, 1);
-        let merged = self.union(right, Some(other));
-        let left = self.core.take_child(root, 0);
-        self.core.set_child(root, 0, merged);
-        self.core.set_child(root, 1, left);
-        Some(root)
+        while let Some(root) = path.pop() {
+            let left = self.core.take_child(root, 0);
+            self.core.set_child(root, 0, merged);
+            self.core.set_child(root, 1, left);
+            merged = Some(root);
+        }
+        merged
     }
 }
 

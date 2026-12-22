@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.17.0 - 2026-12-22
+
+- Fix a stack overflow in `SkewHeap` when an operation merges along a right
+  spine of linear length.
+- Port the JHeaps 0.17 regression scenarios: deletion in d-ary tree and soft
+  heaps, key decreases through deleted handles, and serialization of large
+  heaps. The other heaps already behaved correctly.
+- Document the amortized bounds of `PurePairingHeap`.
+
 ## 0.16.3 - 2026-10-27
 
 - Fix stale parent links in `LeftistHeap` and `SkewHeap` after deleting or

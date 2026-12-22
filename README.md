@@ -93,7 +93,7 @@ cargo test --all-targets
 
   ```toml
   [dependencies]
-  rheaps = { version = "0.16", features = ["serde"] }
+  rheaps = { version = "0.17", features = ["serde"] }
   ```
 
 ## Compatibility
